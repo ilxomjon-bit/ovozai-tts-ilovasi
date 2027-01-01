@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OvozAI — Matndan Nutqqa</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f0f1a, #1a1a2e);
+    color: #e9e9f5;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .card {
+    background: #16162a;
+    border: 1px solid #2a2a45;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    font-size: 24px;
+    margin: 0 0 4px;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h2 { font-size: 16px; color: #d0d0ea; margin: 0 0 14px; }
+  p.subtitle { color: #9a9ab5; margin-top: 0; margin-bottom: 24px; font-size: 14px; }
+  label { display: block; font-size: 13px; color: #b8b8d0; margin-bottom: 6px; margin-top: 16px; }
+  input[type="password"], textarea, select {
+    width: 100%;
+    background: #0f0f1f;
+    border: 1px solid #2f2f50;
+    color: #f0f0fa;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  textarea { min-height: 120px; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button {
+    margin-top: 22px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:hover:not(:disabled) { opacity: 0.9; }
+  button.secondary {
+    background: #232342;
+    color: #cfcfe8;
+    margin-top: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    width: auto;
+  }
+  button.danger {
+    background: #3a1530;
+    color: #ff9ab0;
+    margin-top: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    width: auto;
+  }
+  .status { margin-top: 14px; font-size: 13px; min-height: 18px; }
+  .status.error { color: #ff6b81; }
+  .status.ok { color: #6bffb8; }
+  audio { width: 100%; margin-top: 16px; height: 36px; }
+  .hint { font-size: 12px; color: #6a6a8a; margin-top: 4px; }
+  a.download-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #c79bff;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  a.download-link:hover { text-decoration: underline; }
+  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .history-item {
+    border: 1px solid #2a2a45;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .history-item .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #8a8aa8;
+    margin-bottom: 6px;
+  }
+  .history-item .text-preview {
+    font-size: 13px;
+    color: #dcdcf2;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .history-item audio { margin-top: 0; margin-bottom: 8px; }
+  .history-empty { color: #6a6a8a; font-size: 13px; text-align: center; padding: 20px 0; }
+  .badge {
+    display: inline-block;
+    background: #2a2a45;
+    color: #b8b8e0;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>OvozAI</h1>
+    <p class="subtitle">Matnni tabiiy ovozga aylantiring — ElevenLabs texnologiyasi asosida</p>
+
+    <label for="apiKey">ElevenLabs API kaliti</label>
+    <input type="password" id="apiKey" placeholder="sk_..." />
+    <div class="hint">Kalitingiz faqat brauzeringizda saqlanadi va to'g'ridan-to'g'ri serverga yuboriladi.</div>
+
+    <div class="row">
+      <div>
+        <label for="languageSelect">Til</label>
+        <select id="languageSelect">
+          <option value="">Barcha tillar</option>
+        </select>
+      </div>
+      <div>
+        <label for="voiceSelect">Ovoz</label>
+        <select id="voiceSelect">
+          <option value="">Avval API kalitini kiriting</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top: 10px;">
+      <button id="loadVoicesBtn" class="secondary">Ovozlarni yuklash</button>
+    </div>
+
+    <label for="textInput">Matn</label>
+    <textarea id="textInput" placeholder="Bu yerga matningizni kiriting..."></textarea>
+
+    <div class="row">
+      <div>
+        <label for="formatSelect">Format</label>
+        <select id="formatSelect">
+          <option value="mp3">MP3</option>
+          <option value="wav">WAV</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="generateBtn">Ovoz yaratish</button>
+
+    <div id="status" class="status"></div>
+    <audio id="player" controls style="display:none;"></audio>
+    <a id="downloadLink" class="download-link" style="display:none;">Faylni yuklab olish</a>
+  </div>
+
+  <div class="card">
+    <div class="history-header">
+      <h2>Tarix</h2>
+      <button id="clearHistoryBtn" class="danger">Hammasini tozalash</button>
+    </div>
+    <div id="historyList"><div class="history-empty">Hozircha tarix bo'sh.</div></div>
+  </div>
+</div>
+
+<script>
+  const apiKeyInput = document.getElementById('apiKey');
+  const languageSelect = document.getElementById('languageSelect');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const loadVoicesBtn = document.getElementById('loadVoicesBtn');
+  const textInput = document.getElementById('textInput');
+  const formatSelect = document.getElementById('formatSelect');
+  const generateBtn = document.getElementById('generateBtn');
+  const statusEl = document.getElementById('status');
+  const player = document.getElementById('player');
+  const downloadLink = document.getElementById('downloadLink');
+  const historyList = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+  let allVoices = [];
+
+  function setStatus(msg, type) {
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  const savedKey = localStorage.getItem('el_api_key');
+  if (savedKey) apiKeyInput.value = savedKey;
+
+  function populateLanguages(voices) {
+    const langs = new Set();
+    voices.forEach((v) => {
+      const lang = v.labels && (v.labels.language || v.labels.accent);
+      if (lang) langs.add(lang);
+    });
+    languageSelect.innerHTML = '<option value="">Barcha tillar</option>';
+    [...langs].sort().forEach((lang) => {
+      const opt = document.createElement('option');
+      opt.value = lang;
+      opt.textContent = lang;
+      languageSelect.appendChild(opt);
+    });
+  }
+
+  function populateVoices(voices) {
+    const selectedLang = languageSelect.value;
+    const filtered = selectedLang
+      ? voices.filter((v) => v.labels && (v.labels.language === selectedLang || v.labels.accent === selectedLang))
+      : voices;
+
+    voiceSelect.innerHTML = '';
+    if (filtered.length === 0) {
+      voiceSelect.innerHTML = '<option value="">Bu til uchun ovoz topilmadi</option>';
+      return;
+    }
+    filtered.forEach((v) => {
+      const opt = document.createElement('option');
+      opt.value = v.voice_id;
+      opt.dataset.name = v.name;
+      const labelBits = [v.name];
+      if (v.labels && v.labels.gender) labelBits.push(v.labels.gender);
+      opt.textContent = labelBits.join(' — ');
+      voiceSelect.appendChild(opt);
+    });
+  }
+
+  languageSelect.addEventListener('change', () => populateVoices(allVoices));
+
+  loadVoicesBtn.addEventListener('click', async () => {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey) {
+      setStatus("Avval API kalitini kiriting.", 'error');
+      return;
+    }
+    localStorage.setItem('el_api_key', apiKey);
+    setStatus("Ovozlar yuklanmoqda...", '');
+    loadVoicesBtn.disabled = true;
+    try {
+      const res = await fetch('/api/voices', {
+        headers: { 'xi-api-key': apiKey },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Ovozlarni yuklab bo'lmadi.", 'error');
+        return;
+      }
+      allVoices = data.voices || [];
+      populateLanguages(allVoices);
+      populateVoices(allVoices);
+      setStatus(`${allVoices.length} ta ovoz topildi.`, 'ok');
+    } catch (e) {
+      setStatus("Tarmoq xatosi yuz berdi.", 'error');
+    } finally {
+      loadVoicesBtn.disabled = false;
+    }
+  });
+
+  generateBtn.addEventListener('click', async () => {
+    const apiKey = apiKeyInput.value.trim();
+    const text = textInput.value.trim();
+    const voiceId = voiceSelect.value;
+    const voiceName = voiceSelect.selectedOptions[0] ? voiceSelect.selectedOptions[0].dataset.name : '';
+    const format = formatSelect.value;
+
+    if (!apiKey) return setStatus("API kalitini kiriting.", 'error');
+    if (!text) return setStatus("Matn kiritilmagan.", 'error');
+    if (!voiceId) return setStatus("Avval ovoz tanlang (Ovozlarni yuklash tugmasi orqali).", 'error');
+
+    localStorage.setItem('el_api_key', apiKey);
+    generateBtn.disabled = true;
+    setStatus("Ovoz yaratilmoqda, biroz kuting...", '');
+    player.style.display = 'none';
+    downloadLink.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey, text, voiceId, voiceName, format }),
+      });
+
+      if (!res.ok) {
+        let errMsg = "Xatolik yuz berdi.";
+        try {
+          const errJson = await res.json();
+          errMsg = errJson.error || errMsg;
+        } catch (e) {}
+        setStatus(errMsg, 'error');
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      player.src = url;
+      player.style.display = 'block';
+      player.play();
+      downloadLink.href = url;
+      downloadLink.download = `ovoz.${format}`;
+      downloadLink.textContent = `${format.toUpperCase()} faylni yuklab olish`;
+      downloadLink.style.display = 'inline-block';
+      setStatus("Tayyor!", 'ok');
+      loadHistory();
+    } catch (e) {
+      setStatus("Tarmoq xatosi yuz berdi.", 'error');
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function loadHistory() {
+    try {
+      const res = await fetch('/api/history');
+      const items = await res.json();
+      if (!items.length) {
+        historyList.innerHTML = '<div class="history-empty">Hozircha tarix bo\'sh.</div>';
+        return;
+      }
+      historyList.innerHTML = items.map((h) => `
+        <div class="history-item" data-id="${h.id}">
+          <div class="meta">
+            <span>${formatDate(h.createdAt)}${h.voiceName ? ' · ' + h.voiceName : ''}<span class="badge">${(h.format || 'mp3').toUpperCase()}</span></span>
+            <button class="danger delete-btn" data-id="${h.id}">O'chirish</button>
+          </div>
+          <div class="text-preview">${h.text ? h.text.replace(/</g, '&lt;') : ''}</div>
+          <audio controls src="${h.audioUrl}"></audio>
+          <a class="download-link" href="${h.audioUrl}" download>Yuklab olish</a>
+        </div>
+      `).join('');
+
+      historyList.querySelectorAll('.delete-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          await fetch('/api/history/' + id, { method: 'DELETE' });
+          loadHistory();
+        });
+      });
+    } catch (e) {
+      historyList.innerHTML = '<div class="history-empty">Tarixni yuklab bo\'lmadi.</div>';
+    }
+  }
+
+  clearHistoryBtn.addEventListener('click', async () => {
+    if (!confirm("Butun tarixni o'chirmoqchimisiz?")) return;
+    await fetch('/api/history', { method: 'DELETE' });
+    loadHistory();
+  });
+
+  loadHistory();
+</script>
+</body>
+</html>
